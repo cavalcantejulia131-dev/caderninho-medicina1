@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>🎀 Caderninho da Doutora</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400;1,600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --pink:#ec4899;--pink-lt:#fba8d4;--pink-bg:#fff5f9;--pink-1:#ffe8f3;--pink-2:#fecfe8;--pink-dk:#be185d;
+  --gold:#f59e0b;--gold-lt:#fde68a;--gold-bg:#fffbeb;
+  --mint:#34d399;--mint-lt:#bbf7d0;
+  --sky:#38bdf8;--sky-lt:#bae6fd;
+  --lav:#a78bfa;--lav-lt:#ddd6fe;
+  --text:#4a1230;--muted:#b87898;--soft:#d4a0b8;--white:#fff;--border:#fecfe8;
+  --r:16px;--sh:0 2px 12px rgba(236,72,153,.09);--sh2:0 6px 28px rgba(236,72,153,.17);
+}
+*{font-family:'DM Sans',sans-serif}
+body{font-size:15px;line-height:1.5;background:#ffd6e8;color:var(--text);min-height:100vh;overflow-x:hidden}
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:210px;flex-shrink:0;background:linear-gradient(180deg,#fff0f8,#fde8f5);border-right:1.5px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;overflow-x:hidden;z-index:100}
+.sb-logo{text-align:center;padding:20px 12px 14px;border-bottom:1.5px solid var(--border)}
+.sb-logo h2{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.12rem;color:var(--pink);line-height:1.25;margin-top:7px}
+.sem-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#ffe0f0,#ffd6e8);border:2px solid var(--pink-2);border-radius:50px;padding:4px 11px 4px 8px;margin-top:7px;cursor:pointer;transition:box-shadow .18s,transform .18s;box-shadow:0 2px 8px rgba(236,72,153,.12)}
+.sem-badge:hover{box-shadow:0 4px 14px rgba(236,72,153,.24);transform:translateY(-1px)}
+.sem-badge .st{font-size:.74rem;font-weight:700;color:var(--pink-dk)}.sem-badge .si{font-size:.68rem;opacity:.5}
+.sem-edit{display:none;padding:6px 10px 0}
+.sem-edit.open{display:block}
+.sem-edit input{width:100%;border:1.5px solid var(--pink-2);border-radius:10px;padding:6px 9px;font-size:.8rem;color:var(--text);background:white;outline:none;text-align:center;margin-bottom:6px}
+.sem-edit input:focus{border-color:var(--pink)}
+.sem-edit-btns{display:flex;gap:5px}
+.nav-list{padding:8px;flex:1}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:12px;cursor:pointer;font-size:.83rem;font-weight:500;color:var(--muted);transition:background .15s,color .15s;margin-bottom:2px;white-space:nowrap;overflow:hidden}
+.nav-item:hover{background:var(--pink-1);color:var(--pink-dk)}
+.nav-item.active{background:linear-gradient(135deg,var(--pink-2),var(--pink-1));color:var(--pink-dk);font-weight:600}
+.nav-icon{font-size:.93rem;width:18px;text-align:center;flex-shrink:0}
+.sb-foot{padding:12px;font-size:.67rem;color:var(--soft);text-align:center;line-height:1.7;border-top:1.5px solid var(--border);flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;margin-left:210px;padding:24px 20px 80px;max-width:880px;width:100%}
+@media(max-width:680px){.sidebar{display:none}.bottom-nav{display:block!important}.main{margin-left:0;padding:12px 10px 88px;max-width:100%}}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1.5px solid var(--border);z-index:200;padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
+.bn-inner{display:flex;justify-content:space-around}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 7px;cursor:pointer;border-radius:10px;min-width:44px;transition:background .13s}
+.bn-item.active{background:var(--pink-1)}
+.bn-item .bi{font-size:1.18rem;line-height:1}
+.bn-item .bl{font-size:.57rem;font-weight:600;color:var(--muted)}
+.bn-item.active .bl{color:var(--pink-dk)}
+
+/* PAGES */
+.page{display:none;animation:fadeUp .3s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-hd{margin-bottom:16px}
+.page-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.65rem;font-weight:600;color:var(--pink);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.page-sub{font-size:.77rem;color:var(--muted);margin-top:2px}
+
+/* MOTIVATION */
+.motiv-banner{background:linear-gradient(135deg,#fff0f8,#fde8f5);border:1.5px solid var(--pink-2);border-radius:var(--r);padding:13px 16px;margin-bottom:16px;display:flex;align-items:flex-start;gap:11px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.motiv-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pink-lt),var(--pink),var(--pink-lt))}
+.motiv-icon{font-size:1.4rem;flex-shrink:0;margin-top:1px}
+.motiv-text{font-size:.83rem;font-style:italic;color:var(--text);line-height:1.55;flex:1}
+.motiv-refresh{background:none;border:none;cursor:pointer;font-size:.76rem;color:var(--muted);padding:2px 5px;border-radius:7px;transition:background .14s;flex-shrink:0}
+.motiv-refresh:hover{background:var(--pink-1)}
+
+/* PROGRESS */
+.prog-strip{display:flex;align-items:center;gap:10px;background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:10px 15px;margin-bottom:14px;box-shadow:var(--sh);flex-wrap:nowrap;overflow:hidden}
+.prog-icon{font-size:1.05rem;flex-shrink:0}
+.prog-label{font-size:.74rem;font-weight:600;color:var(--muted);flex-shrink:0}
+.prog-track{flex:1;height:9px;background:var(--pink-1);border-radius:99px;overflow:hidden;min-width:28px}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink-lt),var(--pink));transition:width .7s ease}
+.prog-pct{font-size:.85rem;font-weight:700;color:var(--pink);flex-shrink:0;min-width:32px;text-align:right}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:600;padding:8px 16px;border-radius:50px;border:none;cursor:pointer;transition:transform .13s,box-shadow .13s,filter .13s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+.btn:active{transform:scale(.97)}
+.btn-pink{background:linear-gradient(135deg,var(--pink-lt),var(--pink));color:white;box-shadow:0 3px 12px rgba(236,72,153,.2)}
+.btn-pink:hover{box-shadow:0 5px 18px rgba(236,72,153,.3)}
+.btn-ghost{background:white;color:var(--pink);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--pink-lt);background:var(--pink-1)}
+.btn-sm{font-size:.73rem;padding:5px 12px}
+.btn-del{background:white;color:#d05070;border:1.5px solid #fcc;font-size:.72rem;padding:4px 10px}
+.btn-gold{background:linear-gradient(135deg,var(--gold-lt),var(--gold));color:#7a4010;box-shadow:0 3px 10px rgba(245,158,11,.2)}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+
+/* CARD */
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+
+/* DAY SECTIONS */
+.day-sec{margin-bottom:19px;animation:fadeUp .36s ease both}
+.day-head{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.day-flower{font-size:.98rem;flex-shrink:0}
+.day-name{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.08rem;font-weight:600;color:var(--pink);white-space:nowrap;flex-shrink:0}
+.day-line{flex:1;height:1px;background:linear-gradient(90deg,var(--pink-2),transparent);min-width:6px}
+.day-badge{font-size:.67rem;font-weight:600;color:var(--muted);background:var(--pink-1);border:1.5px solid var(--border);border-radius:99px;padding:2px 8px;flex-shrink:0;white-space:nowrap}
+
+/* TASK GRID */
+.task-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:500px){.task-grid{grid-template-columns:1fr}}
+
+/* TASK CARD */
+.tc{background:white;border:1.5px solid var(--border);border-left:4px solid var(--pink-2);border-radius:var(--r);padding:11px 12px 9px;cursor:pointer;position:relative;overflow:hidden;transition:transform .16s,box-shadow .16s,background .2s,opacity .2s;box-shadow:0 1px 5px rgba(236,72,153,.05)}
+.tc::after{content:'✿';position:absolute;bottom:5px;right:8px;font-size:.76rem;opacity:.07;transition:opacity .2s,transform .2s;pointer-events:none}
+.tc:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--pink-lt)}
+.tc:hover::after{opacity:.18;transform:rotate(14deg)}
+.tc.done{background:linear-gradient(135deg,#fff0f8,#fff8fd);opacity:.72}
+.tc.done .tc-title{text-decoration:line-through;color:var(--soft)}
+.tc.anki-glow{box-shadow:0 2px 12px rgba(245,158,11,.13)}
+.chk{width:21px;height:21px;border-radius:50%;border:2px solid var(--border);background:white;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.75rem;transition:all .2s}
+.tc.done .chk{background:linear-gradient(135deg,var(--pink-lt),var(--pink));border-color:var(--pink);color:white;box-shadow:0 2px 8px rgba(236,72,153,.26)}
+.tc-row{display:flex;gap:9px;align-items:flex-start}
+.tc-body{flex:1;min-width:0}
+.tc-title{font-size:.84rem;font-weight:600;color:var(--text);line-height:1.37;word-break:break-word;transition:color .2s}
+.tc-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
+.tag{font-size:.63rem;font-weight:600;padding:1px 6px;border-radius:99px;border:1.5px solid;white-space:nowrap;max-width:105px;overflow:hidden;text-overflow:ellipsis}
+.t-time{background:#fff0f7;color:#b84070;border-color:#fbb8d0}
+.t-subj{background:var(--pink-bg);color:var(--pink-dk);border-color:var(--pink-2)}
+.t-type{background:#f0fbf5;color:#2a7a60;border-color:#a8e8cc}
+.t-anki{background:var(--gold-bg);color:#7a4010;border-color:var(--gold)}
+.t-note{background:#f0f9ff;color:#1060a0;border-color:var(--sky)}
+.tc-note{margin-top:5px;font-size:.71rem;font-style:italic;color:var(--muted);background:#f0f9ff;border-left:3px solid var(--sky);border-radius:0 7px 7px 0;padding:3px 7px;line-height:1.5;word-break:break-word}
+.tc-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tc-btn{display:inline-flex;align-items:center;gap:3px;font-size:.63rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1.5px solid;cursor:pointer;background:white;transition:all .13s;white-space:nowrap}
+.tc-btn:hover{transform:scale(1.04)}
+.tc-btn-anki{color:#7a4010;border-color:var(--gold)}.tc-btn-anki:hover{background:var(--gold-lt)}
+.tc-btn-anki.logged{color:#166534;border-color:var(--mint);background:#f0fdf4;cursor:default}
+.tc-btn-note{color:#1060a0;border-color:var(--sky)}.tc-btn-note:hover{background:var(--sky-lt)}
+.tc-btn-pomo{color:var(--pink-dk);border-color:var(--pink-lt)}.tc-btn-pomo:hover{background:var(--pink-1)}
+.tc-btn-quiz{color:#5b21b6;border-color:var(--lav)}.tc-btn-quiz:hover{background:var(--lav-lt)}
+.edit-card{background:var(--pink-bg);border:2px dashed var(--pink-lt);border-radius:var(--r);padding:11px 12px}
+.edit-card .field{margin-bottom:6px}
+
+/* FIELDS */
+.field{display:block;width:100%;border:1.5px solid var(--border);border-radius:10px;padding:7px 11px;font-size:.85rem;color:var(--text);background:var(--pink-bg);outline:none;transition:border-color .16s}
+.field:focus{border-color:var(--pink);background:white}
+textarea.field{resize:vertical;min-height:70px;line-height:1.5}
+.field-row{display:flex;gap:7px;margin-bottom:7px}
+.field-row .field{flex:1;margin-bottom:0}
+
+/* POMODORO */
+.pomo-card{background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:24px 16px;margin-bottom:13px;text-align:center;box-shadow:var(--sh);transition:border-color .3s,box-shadow .3s}
+.pomo-card.focus-mode{border-color:var(--pink-lt);box-shadow:0 0 0 4px rgba(236,72,153,.07)}
+.pomo-card.break-mode{border-color:var(--mint);box-shadow:0 0 0 4px rgba(52,211,153,.07)}
+.pomo-ring-wrap{position:relative;width:138px;height:138px;margin:0 auto 13px}
+.pomo-ring-wrap svg{transform:rotate(-90deg)}
+.pomo-display{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pomo-time{font-size:1.85rem;font-weight:700;color:var(--pink);font-variant-numeric:tabular-nums;line-height:1}
+.pomo-phase{font-size:.67rem;color:var(--muted);margin-top:2px;letter-spacing:1px;text-transform:uppercase}
+.pomo-dots{display:flex;justify-content:center;gap:7px;margin-bottom:11px}
+.pomo-dot{width:8px;height:8px;border-radius:50%;background:var(--pink-2);transition:background .3s}
+.pomo-dot.filled{background:var(--pink)}
+.pomo-sel{max-width:270px;margin:0 auto 11px}
+.pomo-btns{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.pomo-note{margin-top:9px;font-size:.77rem;font-style:italic;color:var(--muted)}
+
+/* EXAM PLANNER */
+.exam-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px;margin-bottom:16px}
+.exam-card{background:white;border:1.5px solid var(--border);border-left:4px solid var(--pink);border-radius:var(--r);padding:12px 13px;box-shadow:var(--sh)}
+.exam-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:4px}
+.exam-subject{font-size:.83rem;font-weight:700;color:var(--text)}
+.exam-del{background:none;border:none;cursor:pointer;font-size:.76rem;color:#d06080;opacity:.38;transition:opacity .16s;padding:0;flex-shrink:0}
+.exam-del:hover{opacity:1}
+.exam-date{font-size:.7rem;color:var(--muted);margin-bottom:6px}
+.exam-num{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;line-height:1}
+.exam-num.urgent{color:#e05050}.exam-num.soon{color:var(--gold)}.exam-num.ok{color:var(--pink)}.exam-num.passed{color:var(--muted);font-size:1rem}
+.exam-days-label{font-size:.67rem;color:var(--muted)}
+.exam-bar{margin-top:6px;height:5px;background:var(--pink-1);border-radius:99px;overflow:hidden}
+.exam-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink-lt),var(--pink));transition:width .5s ease}
+
+/* GRADE CALC */
+.grade-table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:.82rem}
+.grade-table th{background:var(--pink-1);color:var(--pink-dk);font-weight:600;padding:7px 9px;text-align:left;font-size:.74rem;letter-spacing:.3px}
+.grade-table td{padding:6px 9px;border-bottom:1px solid var(--pink-1)}
+.grade-table tr:last-child td{border-bottom:none}
+.grade-table input{border:1.5px solid var(--border);border-radius:7px;padding:3px 6px;font-size:.8rem;color:var(--text);background:var(--pink-bg);outline:none;width:64px;text-align:center}
+.grade-table input:focus{border-color:var(--pink);background:white}
+.grade-result{display:flex;gap:9px;flex-wrap:wrap;margin-top:6px}
+.grade-chip{background:var(--pink-1);border:1.5px solid var(--pink-2);border-radius:var(--r);padding:9px 13px;text-align:center;flex:1;min-width:90px}
+.grade-chip-num{font-family:'Cormorant Garamond',serif;font-size:1.65rem;font-weight:600;line-height:1}
+.grade-chip-label{font-size:.68rem;color:var(--muted);margin-top:1px}
+.grade-chip.approved .grade-chip-num{color:var(--mint)}.grade-chip.risk .grade-chip-num{color:var(--gold)}.grade-chip.danger .grade-chip-num{color:#e05050}.grade-chip.default .grade-chip-num{color:var(--pink)}
+
+/* ANKI */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:16px}
+.stat-card{background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:11px 9px;text-align:center;box-shadow:var(--sh)}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:600;color:var(--pink);line-height:1}
+.stat-label{font-size:.67rem;color:var(--muted);margin-top:2px}
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:9px;margin-bottom:16px}
+.subj-card{background:white;border:1.5px solid var(--border);border-top:3px solid var(--pink);border-radius:var(--r);padding:11px 12px;box-shadow:var(--sh)}
+.subj-name{font-size:.84rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.subj-date{font-size:.67rem;color:var(--muted);margin-bottom:6px}
+.sr-pills{display:flex;gap:3px;flex-wrap:wrap}
+.sr-pill{font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:99px;border:1.5px solid;transition:transform .12s;cursor:default}
+.sr-pill.future{background:#f5f5f5;color:#bbb;border-color:#e0e0e0}
+.sr-pill.due{background:var(--gold-lt);color:#7a4010;border-color:var(--gold);cursor:pointer}
+.sr-pill.overdue{background:#fee2e2;color:#b91c1c;border-color:#fca5a5;cursor:pointer}
+.sr-pill.done-sr{background:var(--mint-lt);color:#166534;border-color:var(--mint)}
+.sr-pill.due:hover,.sr-pill.overdue:hover{transform:scale(1.08)}
+.section-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;color:var(--pink);margin-bottom:9px}
+
+/* NOTES */
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.note-card{background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:11px 12px;box-shadow:var(--sh);transition:transform .14s,box-shadow .14s}
+.note-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.note-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
+.note-subj{font-size:.69rem;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.8px}
+.note-del{background:none;border:none;cursor:pointer;font-size:.74rem;color:#d06080;opacity:.38;transition:opacity .15s;padding:0;flex-shrink:0}
+.note-del:hover{opacity:1}
+.note-date{font-size:.64rem;color:var(--muted);margin-bottom:5px}
+.note-text{font-size:.78rem;color:var(--text);line-height:1.52;font-style:italic;word-break:break-word}
+
+/* HEATMAP */
+.heatmap-scroll{overflow-x:auto;padding-bottom:5px}
+.hm-cell{width:12px;height:12px;border-radius:3px;background:var(--pink-1);flex-shrink:0;cursor:pointer;transition:transform .1s}
+.hm-cell:hover{transform:scale(1.3);z-index:2}
+.hm-0{background:var(--pink-1)}.hm-1{background:#fce7f3}.hm-2{background:#fbcfe8}.hm-3{background:#f9a8d4}.hm-4{background:#ec4899}.hm-5{background:#be185d}
+.hm-today{outline:2px solid var(--pink);outline-offset:1px}
+.hm-legend{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:.64rem;color:var(--muted);flex-wrap:wrap}
+.hm-leg{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.hist-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-top:12px}
+
+/* ACHIEVEMENTS */
+.achieve-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+.achieve-card{background:white;border:1.5px solid var(--border);border-radius:var(--r);padding:13px 12px;text-align:center;box-shadow:var(--sh);transition:transform .14s,box-shadow .14s;position:relative;overflow:hidden}
+.achieve-card:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.achieve-card.locked{opacity:.42;filter:grayscale(.7)}
+.achieve-card.unlocked{border-color:var(--gold);box-shadow:0 2px 14px rgba(245,158,11,.16)}
+.achieve-card.unlocked::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold-lt),var(--gold),var(--gold-lt))}
+.achieve-icon{font-size:1.75rem;margin-bottom:5px}
+.achieve-name{font-size:.76rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.achieve-desc{font-size:.65rem;color:var(--muted);line-height:1.38}
+.achieve-badge{position:absolute;top:6px;right:7px;font-size:.6rem;background:var(--gold-lt);color:#7a4010;border-radius:99px;padding:1px 5px;font-weight:700}
+
+/* ════ AI QUIZ ════ */
+.quiz-overlay{display:none;position:fixed;inset:0;background:rgba(74,18,48,.25);backdrop-filter:blur(5px);z-index:990;align-items:center;justify-content:center;padding:12px}
+.quiz-overlay.open{display:flex}
+.quiz-box{background:white;border-radius:22px;padding:22px 20px 18px;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;border:2px solid var(--border);box-shadow:var(--sh2);animation:popIn .26s cubic-bezier(.34,1.56,.64,1) both}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.quiz-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.22rem;color:var(--pink);display:flex;align-items:center;gap:8px}
+.quiz-close{background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted);padding:2px 5px;border-radius:8px;transition:background .14s}
+.quiz-close:hover{background:var(--pink-1)}
+.quiz-loading{text-align:center;padding:30px 20px;color:var(--muted)}
+.quiz-loading .spin{font-size:2rem;animation:spin 1s linear infinite;display:block;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.quiz-score-bar{display:flex;align-items:center;gap:10px;background:var(--pink-1);border-radius:10px;padding:8px 14px;margin-bottom:14px;font-size:.82rem;font-weight:600;color:var(--pink-dk)}
+.quiz-score-track{flex:1;height:8px;background:var(--pink-2);border-radius:99px;overflow:hidden}
+.quiz-score-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink-lt),var(--pink));transition:width .5s ease}
+.question-block{background:var(--pink-bg);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 15px;margin-bottom:11px}
+.q-num{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.q-text{font-size:.88rem;font-weight:600;color:var(--text);line-height:1.45;margin-bottom:10px}
+.q-options{display:flex;flex-direction:column;gap:6px}
+.q-opt{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;background:white;transition:all .16s;font-size:.83rem;color:var(--text);text-align:left;line-height:1.4}
+.q-opt:hover:not(.answered){background:var(--pink-1);border-color:var(--pink-lt)}
+.q-opt-letter{font-weight:700;color:var(--pink-dk);flex-shrink:0;min-width:16px}
+.q-opt.correct{background:#f0fdf4;border-color:var(--mint);color:#166534}
+.q-opt.wrong{background:#fff0f0;border-color:#fca5a5;color:#b91c1c}
+.q-opt.reveal-correct{background:#f0fdf4;border-color:var(--mint);color:#166534;opacity:.7}
+.q-opt.answered{cursor:default}
+.q-explanation{margin-top:9px;font-size:.78rem;font-style:italic;color:var(--text);background:#f5f0ff;border-left:3px solid var(--lav);border-radius:0 8px 8px 0;padding:5px 9px;line-height:1.5;display:none}
+.q-explanation.show{display:block}
+.quiz-result{background:linear-gradient(135deg,var(--pink-1),#fff0f8);border:2px solid var(--pink-2);border-radius:var(--r);padding:18px;text-align:center;margin-top:14px}
+.quiz-result-emoji{font-size:2.5rem;margin-bottom:7px}
+.quiz-result-score{font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:600;color:var(--pink);line-height:1}
+.quiz-result-label{font-size:.82rem;color:var(--muted);margin-top:3px}
+.quiz-result-msg{font-size:.85rem;font-style:italic;color:var(--text);margin-top:9px;line-height:1.5}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(74,18,48,.2);backdrop-filter:blur(4px);z-index:999;align-items:center;justify-content:center;padding:13px}
+.modal-bg.open{display:flex}
+.modal{background:white;border-radius:20px;padding:20px 18px 16px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;border:2px solid var(--border);box-shadow:var(--sh2);animation:popIn .23s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;color:var(--pink);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.chk-label{display:flex;align-items:center;gap:7px;font-size:.79rem;color:var(--muted);cursor:pointer;margin-bottom:8px}
+.chk-label input{accent-color:var(--pink);width:14px;height:14px}
+.modal-foot{display:flex;gap:7px;justify-content:flex-end;margin-top:11px}
+
+/* CONFETTI */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+.cp{position:absolute;animation:cfall 1.3s ease-out forwards}
+@keyframes cfall{0%{opacity:1;transform:translateY(0) rotate(0) scale(1)}100%{opacity:0;transform:translateY(260px) rotate(540deg) scale(.4)}}
+
+/* ACHIEVEMENT TOAST */
+.ach-toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid var(--gold);border-radius:13px;padding:10px 18px;text-align:center;box-shadow:0 6px 22px rgba(245,158,11,.22);z-index:9998;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:280px;white-space:nowrap;font-size:.83rem}
+.ach-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes checkPop{0%{transform:scale(1)}40%{transform:scale(1.2)}70%{transform:scale(.93)}100%{transform:scale(1)}}
+.check-pop{animation:checkPop .28s ease}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--pink-1)}
+::-webkit-scrollbar-thumb{background:var(--pink-lt);border-radius:99px}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div id="confetti"></div>
+<div class="ach-toast" id="achToast"></div>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <svg width="76" height="43" viewBox="0 0 90 52" fill="none">
+      <path d="M44 26 C36 13,10 7,5 18 C1 25,8 35,21 32 C31 30,40 28,44 26Z" fill="#fba8d4" opacity=".95"/>
+      <path d="M44 26 C38 17,16 11,9 20 C5 26,11 32,22 30 C33 28,41 27,44 26Z" fill="#fde8f5" opacity=".5"/>
+      <path d="M46 26 C54 13,80 7,85 18 C89 25,82 35,69 32 C59 30,50 28,46 26Z" fill="#fba8d4" opacity=".95"/>
+      <path d="M46 26 C52 17,74 11,81 20 C85 26,79 32,68 30 C57 28,49 27,46 26Z" fill="#fde8f5" opacity=".5"/>
+      <path d="M42 29 Q33 43,26 49" stroke="#fba8d4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M48 29 Q57 43,64 49" stroke="#fba8d4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <path d="M42 29 Q32 45,24 51" stroke="#fde8f5" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".6"/>
+      <path d="M48 29 Q58 45,66 51" stroke="#fde8f5" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".6"/>
+      <ellipse cx="45" cy="26" rx="7.5" ry="7.5" fill="#ec4899"/>
+      <ellipse cx="45" cy="26" rx="4.5" ry="4.5" fill="#fce7f3" opacity=".4"/>
+      <ellipse cx="43" cy="23.5" rx="1.8" ry="1.1" fill="white" opacity=".36" transform="rotate(-20 43 23.5)"/>
+      <circle cx="20" cy="23" r="1.2" fill="#be185d" opacity=".16"/>
+      <circle cx="70" cy="23" r="1.2" fill="#be185d" opacity=".16"/>
+    </svg>
+    <h2>Caderninho<br>da Doutora</h2>
+    <div class="sem-badge" onclick="toggleSem()" id="semBadge">
+      <span class="si">🎀</span><span class="st" id="semDisplay">1º Semestre</span><span class="si">✏️</span>
+    </div>
+    <div class="sem-edit" id="semEdit">
+      <input id="semInput" placeholder="Ex: 2º Semestre 2025" maxlength="30">
+      <div class="sem-edit-btns">
+        <button class="btn btn-pink btn-sm" onclick="saveSem()" style="flex:1">✓</button>
+        <button class="btn btn-ghost btn-sm" onclick="cancelSem()" style="flex:1">✕</button>
+      </div>
+    </div>
+  </div>
+  <div class="nav-list">
+    <div class="nav-item active" onclick="goPage('cronograma',this)"><span class="nav-icon">🌸</span>Cronograma</div>
+    <div class="nav-item" onclick="goPage('hoje',this)"><span class="nav-icon">☀️</span>Modo Hoje</div>
+    <div class="nav-item" onclick="goPage('pomodoro',this)"><span class="nav-icon">⏱️</span>Pomodoro</div>
+    <div class="nav-item" onclick="goPage('provas',this)"><span class="nav-icon">📅</span>Provas</div>
+    <div class="nav-item" onclick="goPage('notas',this)"><span class="nav-icon">📝</span>Notas</div>
+    <div class="nav-item" onclick="goPage('anki',this)"><span class="nav-icon">🃏</span>Revisões Anki</div>
+    <div class="nav-item" onclick="goPage('conquistas',this)"><span class="nav-icon">🏆</span>Conquistas</div>
+    <div class="nav-item" onclick="goPage('historico',this)"><span class="nav-icon">🌷</span>Histórico</div>
+  </div>
+  <div class="sb-foot">✿ feito com amor ✿<br>para a futura médica 🌸</div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- CRONOGRAMA -->
+<div class="page active" id="page-cronograma">
+  <div class="page-hd">
+    <div class="page-title">
+      <svg width="22" height="13" viewBox="0 0 90 52"><path d="M44 26 C36 13,10 7,5 18 C1 25,8 35,21 32 C31 30,40 28,44 26Z" fill="#fba8d4"/><path d="M46 26 C54 13,80 7,85 18 C89 25,82 35,69 32 C59 30,50 28,46 26Z" fill="#fba8d4"/><ellipse cx="45" cy="26" rx="7" ry="7" fill="#ec4899"/></svg>
+      Cronograma
+    </div>
+    <div class="page-sub">Clique numa tarefa para marcar como feita · IA gera questões ao concluir ✿</div>
+  </div>
+  <div id="motivBanner" class="motiv-banner">
+    <span class="motiv-icon">🌸</span>
+    <span class="motiv-text" id="motivText" style="opacity:.5;font-style:italic">Carregando mensagem do dia...</span>
+    <button class="motiv-refresh" onclick="loadMotiv(true)" title="Nova mensagem">↻</button>
+  </div>
+  <div class="prog-strip">
+    <span class="prog-icon">🌸</span>
+    <span class="prog-label">Semana</span>
+    <div class="prog-track"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+    <span class="prog-pct" id="pPct">0%</span>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-pink" onclick="openM('addModal')">🌷 Nova tarefa</button>
+    <button class="btn btn-ghost" onclick="toggleEdit()">✏️ <span id="editLbl">Editar</span></button>
+    <button class="btn btn-ghost btn-sm" onclick="resetWeek()">🔄 Nova semana</button>
+  </div>
+  <div id="schedule"></div>
+</div>
+
+<!-- HOJE -->
+<div class="page" id="page-hoje">
+  <div class="page-hd"><div class="page-title">☀️ Modo Hoje</div><div class="page-sub" id="todayLabel"></div></div>
+  <div class="prog-strip"><span class="prog-icon">🌸</span><span class="prog-label">Hoje</span><div class="prog-track"><div class="prog-fill" id="pFillToday" style="width:0%"></div></div><span class="prog-pct" id="pPctToday">0%</span></div>
+  <div class="task-grid" id="todayGrid"></div>
+</div>
+
+<!-- POMODORO -->
+<div class="page" id="page-pomodoro">
+  <div class="page-hd"><div class="page-title">⏱️ Pomodoro</div><div class="page-sub">25 min foco · 5 min pausa ✿</div></div>
+  <div class="pomo-card" id="pomoCard">
+    <div class="pomo-ring-wrap">
+      <svg width="138" height="138" viewBox="0 0 138 138">
+        <circle cx="69" cy="69" r="57" fill="none" stroke="#ffe8f3" stroke-width="9"/>
+        <circle cx="69" cy="69" r="57" fill="none" stroke="url(#pg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="358.1" id="pomoRing" style="transform:rotate(-90deg);transform-origin:69px 69px;transition:stroke-dashoffset .9s linear"/>
+        <defs><linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#fba8d4"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+      </svg>
+      <div class="pomo-display"><div class="pomo-time" id="pomoTime">25:00</div><div class="pomo-phase" id="pomoPhaseEl">FOCO</div></div>
+    </div>
+    <div class="pomo-dots" id="pomoDots"></div>
+    <select id="pomoSel" class="field pomo-sel"><option value="">🌸 Selecione uma tarefa (opcional)</option></select>
+    <div class="pomo-btns">
+      <button class="btn btn-pink" id="pomoBtn" onclick="pomoToggle()">▶ Iniciar</button>
+      <button class="btn btn-ghost" onclick="pomoReset()">↺ Resetar</button>
+      <button class="btn btn-ghost btn-sm" onclick="pomoSkip()">⏭ Pular</button>
+    </div>
+    <div class="pomo-note" id="pomoNote"></div>
+  </div>
+  <div class="card"><div style="font-size:.79rem;font-weight:600;color:var(--muted);margin-bottom:8px">Sessões de hoje</div><div id="pomoLog" style="font-size:.79rem;color:var(--muted)">Nenhuma sessão ainda 🌸</div></div>
+</div>
+
+<!-- PROVAS -->
+<div class="page" id="page-provas">
+  <div class="page-hd"><div class="page-title">📅 Provas & Médias</div><div class="page-sub">Countdown de provas e calculadora de médias ✿</div></div>
+  <div class="toolbar"><button class="btn btn-pink" onclick="openM('examModal')">🌷 Adicionar prova</button></div>
+  <div class="exam-grid" id="examGrid"></div>
+  <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;color:var(--pink);margin-bottom:11px">📊 Calculadora de Médias</div>
+  <div class="card">
+    <table class="grade-table"><thead><tr><th>Matéria</th><th>Nota 1</th><th>Nota 2</th><th>Nota 3</th><th>Média</th></tr></thead><tbody id="gradeTbody"></tbody></table>
+    <div class="toolbar" style="margin-bottom:9px"><button class="btn btn-ghost btn-sm" onclick="addGradeRow()">+ Matéria</button></div>
+    <div class="grade-result" id="gradeResult"></div>
+  </div>
+</div>
+
+<!-- NOTAS -->
+<div class="page" id="page-notas">
+  <div class="page-hd"><div class="page-title">📝 Notas</div><div class="page-sub">Anote dificuldades, insights e dúvidas ✿</div></div>
+  <div class="toolbar"><button class="btn btn-pink" onclick="openM('noteModal')">🌷 Nova nota</button></div>
+  <div class="notes-grid" id="notesGrid"></div>
+</div>
+
+<!-- ANKI -->
+<div class="page" id="page-anki">
+  <div class="page-hd"><div class="page-title">🃏 Revisões Anki</div><div class="page-sub">Repetição espaçada: +1d · +3d · +7d · +14d · +30d ✿</div></div>
+  <div class="stats-row" id="ankiStats"></div>
+  <div class="section-title">Por matéria</div>
+  <div class="subj-grid" id="ankiGrid"></div>
+  <div class="section-title" id="revTitle"></div>
+  <div class="task-grid" id="revList"></div>
+</div>
+
+<!-- CONQUISTAS -->
+<div class="page" id="page-conquistas">
+  <div class="page-hd"><div class="page-title">🏆 Conquistas</div><div class="page-sub">Desbloqueie selos à medida que você avança ✿</div></div>
+  <div class="achieve-grid" id="achieveGrid"></div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="page" id="page-historico">
+  <div class="page-hd"><div class="page-title">🌷 Histórico</div><div class="page-sub">Sua consistência nos últimos meses ✿</div></div>
+  <div class="card" style="margin-bottom:13px">
+    <div style="font-size:.74rem;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.3px">DIAS DE ESTUDO</div>
+    <div class="heatmap-scroll"><div id="heatmapInner"></div></div>
+    <div class="hm-legend"><span>Menos</span><div class="hm-leg" style="background:var(--pink-1)"></div><div class="hm-leg" style="background:#fce7f3"></div><div class="hm-leg" style="background:#f9a8d4"></div><div class="hm-leg" style="background:#ec4899"></div><div class="hm-leg" style="background:#be185d"></div><span>Mais</span></div>
+  </div>
+  <div class="hist-stats">
+    <div class="stat-card"><div class="stat-num" id="sStreak">0</div><div class="stat-label">🔥 Sequência</div></div>
+    <div class="stat-card"><div class="stat-num" id="sDays">0</div><div class="stat-label">📅 Dias</div></div>
+    <div class="stat-card"><div class="stat-num" id="sTasks">0</div><div class="stat-label">✅ Tarefas</div></div>
+    <div class="stat-card"><div class="stat-num" id="sPomos">0</div><div class="stat-label">🍅 Pomodoros</div></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bn-inner">
+    <div class="bn-item active" onclick="goPageM('cronograma',this)"><div class="bi">🌸</div><div class="bl">Agenda</div></div>
+    <div class="bn-item" onclick="goPageM('hoje',this)"><div class="bi">☀️</div><div class="bl">Hoje</div></div>
+    <div class="bn-item" onclick="goPageM('provas',this)"><div class="bi">📅</div><div class="bl">Provas</div></div>
+    <div class="bn-item" onclick="goPageM('anki',this)"><div class="bi">🃏</div><div class="bl">Anki</div></div>
+    <div class="bn-item" onclick="goPageM('conquistas',this)"><div class="bi">🏆</div><div class="bl">Troféus</div></div>
+  </div>
+</nav>
+
+<!-- QUIZ OVERLAY -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-box">
+    <div class="quiz-header">
+      <div class="quiz-title">🧠 Quiz IA — <span id="quizSubjTitle"></span></div>
+      <button class="quiz-close" onclick="closeQuiz()">✕</button>
+    </div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-title">🌷 Nova Tarefa</div>
+    <input id="nTitle" class="field" placeholder="Título…" style="margin-bottom:7px">
+    <div class="field-row"><select id="nDay" class="field"><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option></select><input id="nTime" class="field" placeholder="Horário"></div>
+    <div class="field-row"><input id="nSubj" class="field" placeholder="Matéria"><input id="nType" class="field" placeholder="Tipo"></div>
+    <label class="chk-label"><input type="checkbox" id="nAnki"> Registrar no Anki ao concluir</label>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeM('addModal')">Cancelar</button><button class="btn btn-pink" onclick="addTask()">🌷 Adicionar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="ankiModal">
+  <div class="modal">
+    <div class="modal-title">🃏 Registrar no Anki</div>
+    <div id="ankiTaskName" style="font-weight:600;font-size:.84rem;margin-bottom:8px"></div>
+    <input id="ankiSubj" class="field" placeholder="Matéria / tópico…" style="margin-bottom:6px">
+    <p style="font-size:.71rem;color:var(--muted)">Revisões agendadas em: +1d · +3d · +7d · +14d · +30d</p>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeM('ankiModal')">Agora não</button><button class="btn btn-pink" onclick="confirmAnki()">✓ Registrar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="noteModal">
+  <div class="modal">
+    <div class="modal-title">📝 Nova Nota</div>
+    <div class="field-row"><input id="noteSubj" class="field" placeholder="Matéria"><input id="noteTit" class="field" placeholder="Título (opcional)"></div>
+    <textarea id="noteTxt" class="field" placeholder="Sua anotação…"></textarea>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeM('noteModal')">Cancelar</button><button class="btn btn-pink" onclick="addNote()">💾 Salvar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="taskNoteModal">
+  <div class="modal">
+    <div class="modal-title">📝 Nota rápida</div>
+    <div id="tnTitle" style="font-weight:600;font-size:.83rem;margin-bottom:8px"></div>
+    <textarea id="tnText" class="field" placeholder="Dificuldades, dúvidas, insights…"></textarea>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeM('taskNoteModal')">Cancelar</button><button class="btn btn-pink" onclick="saveTaskNote()">💾 Salvar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="examModal">
+  <div class="modal">
+    <div class="modal-title">📅 Nova Prova</div>
+    <input id="exSubj" class="field" placeholder="Matéria / disciplina…" style="margin-bottom:7px">
+    <input id="exDesc" class="field" placeholder="Descrição (opcional)" style="margin-bottom:7px">
+    <input id="exDate" class="field" type="date" style="margin-bottom:7px">
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeM('examModal')">Cancelar</button><button class="btn btn-pink" onclick="addExam()">📅 Adicionar</button></div>
+  </div>
+</div>
+
+<script>
+/* ═══════ CONSTANTS ═══════ */
+const DAYS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const SUFFIX={Segunda:"-feira",Terça:"-feira",Quinta:"-feira",Sexta:"-feira"};
+const FLOWER={Segunda:"🌸",Terça:"🌷",Quarta:"🌺",Quinta:"🎀",Sexta:"🌹",Sábado:"🌼",Domingo:"✿"};
+const DAYNUM={Segunda:1,Terça:2,Quarta:3,Quinta:4,Sexta:5,Sábado:6,Domingo:0};
+const SR=[1,3,7,14,30];
+const CIRC=2*Math.PI*57; // 358.1
+const CCOLS=['#f9a8d4','#ec4899','#fbbf24','#86efac','#fdba74','#f0abfc','#bae6fd'];
+const SUBJ_COL={'Anatomia':'#fba8d4','Bioquímica':'#c4b5fd','Fisiologia':'#6ee7b7','Histologia':'#fcd34d','Embriologia':'#93c5fd','Biofísica':'#f9a8d4','Geral':'#e2e8f0','Bem-estar':'#fde68a'};
+function subjCol(s){for(const k in SUBJ_COL)if(s&&s.toLowerCase().includes(k.toLowerCase()))return SUBJ_COL[k];return '#fecfe8'}
+
+const ACHIEVE_DEF=[
+  {id:'first_done',  icon:'🌸',name:'Primeira Tarefa', desc:'Conclua sua primeira tarefa',                   check:()=>Object.values(done).filter(Boolean).length>=1},
+  {id:'ten_done',    icon:'💐',name:'10 Tarefas',       desc:'Conclua 10 tarefas no total',                  check:()=>Object.values(done).filter(Boolean).length>=10},
+  {id:'fifty_done',  icon:'🌺',name:'50 Tarefas',       desc:'Conclua 50 tarefas',                           check:()=>Object.values(done).filter(Boolean).length>=50},
+  {id:'streak3',     icon:'🔥',name:'3 Dias Seguidos',  desc:'Estude 3 dias consecutivos',                   check:()=>calcStreak()>=3},
+  {id:'streak7',     icon:'⚡',name:'Semana Perfeita',  desc:'Estude 7 dias consecutivos',                   check:()=>calcStreak()>=7},
+  {id:'first_anki',  icon:'🃏',name:'Primeira Revisão', desc:'Registre um conteúdo no Anki',                 check:()=>ankiLogs.length>=1},
+  {id:'five_anki',   icon:'🎴',name:'Aluna do Anki',    desc:'Registre 5 conteúdos no Anki',                 check:()=>ankiLogs.length>=5},
+  {id:'first_pomo',  icon:'🍅',name:'Primeiro Pomodoro',desc:'Complete seu primeiro Pomodoro',               check:()=>pomoSessions.filter(s=>s.type==='focus').length>=1},
+  {id:'ten_pomo',    icon:'🏅',name:'10 Pomodoros',     desc:'Complete 10 sessões de foco',                  check:()=>pomoSessions.filter(s=>s.type==='focus').length>=10},
+  {id:'first_note',  icon:'📝',name:'Anotadora',        desc:'Crie sua primeira nota',                       check:()=>notes.length>=1},
+  {id:'first_exam',  icon:'📅',name:'Organizada',       desc:'Cadastre sua primeira prova',                  check:()=>exams.length>=1},
+  {id:'first_quiz',  icon:'🧠',name:'Quiz Mestre',      desc:'Responda seu primeiro quiz de IA',             check:()=>quizzesDone>=1},
+  {id:'quiz_perfect',icon:'⭐',name:'10/10 no Quiz',    desc:'Acerte todas as questões de um quiz',          check:()=>quizPerfect>=1},
+  {id:'full_week',   icon:'🎀',name:'Semana Completa',  desc:'Complete todas tarefas de uma semana',         check:()=>{const t=tasks.length,d=Object.values(done).filter(Boolean).length;return t>0&&d===t}},
+];
+
+const MOTIVS=[
+  "Cada página virada hoje é um passo mais perto do jaleco branco. Você está construindo sua história! 🌸",
+  "A medicina que você sonha começa nos estudos de hoje. Continue, futura doutora! 💪",
+  "Estudar é um ato de amor por todas as vidas que você vai cuidar um dia. 🩺",
+  "Difícil não é sinal de impossível — é sinal de que você está crescendo! ✨",
+  "Anatomia, Fisiologia, Bioquímica... cada matéria é uma peça do seu superpoder. 🧬",
+  "Você não precisa ser perfeita, precisa ser persistente. E você já é! 🌷",
+  "O cansaço de hoje é o orgulho de amanhã. Volte mais forte! 🌺",
+  "Cada questão respondida te aproxima da médica que o mundo precisa. 🎀",
+  "Confie no processo. Os melhores médicos também foram estudantes ansiosos. 💫",
+  "Sua dedicação já está mudando o futuro de pacientes que ainda nem conhece. 🩷",
+];
+
+const DEFAULTS=[
+  {id:1,day:"Segunda",time:"06h30–07h30",title:"Revisão rápida do dia anterior",subj:"Geral",type:"Revisão",anki:false},
+  {id:2,day:"Segunda",time:"08h–10h",title:"Anatomia — Sist. músculo-esquelético",subj:"Anatomia",type:"Leitura",anki:true},
+  {id:3,day:"Segunda",time:"10h–12h",title:"Bioquímica — Metabolismo celular",subj:"Bioquímica",type:"Teoria",anki:true},
+  {id:4,day:"Segunda",time:"14h–16h",title:"Histologia — Tecidos epiteliais",subj:"Histologia",type:"Leitura",anki:true},
+  {id:5,day:"Segunda",time:"19h–20h30",title:"Exercícios e questões do dia",subj:"Geral",type:"Exercícios",anki:false},
+  {id:6,day:"Terça",time:"07h–09h",title:"Fisiologia — Potencial de ação",subj:"Fisiologia",type:"Teoria",anki:true},
+  {id:7,day:"Terça",time:"09h–11h",title:"Anatomia — Neuroanatomia básica",subj:"Anatomia",type:"Leitura",anki:true},
+  {id:8,day:"Terça",time:"14h–15h30",title:"Embriologia — 1ª semana do embrião",subj:"Embriologia",type:"Leitura",anki:true},
+  {id:9,day:"Terça",time:"19h–20h30",title:"Flashcards Anki — Bioquímica",subj:"Bioquímica",type:"Revisão ativa",anki:false},
+  {id:10,day:"Quarta",time:"07h–09h",title:"Anatomia — Sist. cardiovascular",subj:"Anatomia",type:"Leitura",anki:true},
+  {id:11,day:"Quarta",time:"09h–11h",title:"Fisiologia — Sist. cardiovascular",subj:"Fisiologia",type:"Teoria",anki:true},
+  {id:12,day:"Quarta",time:"14h–15h",title:"Biofísica — Pressão e fluidos",subj:"Biofísica",type:"Teoria",anki:true},
+  {id:13,day:"Quarta",time:"15h–16h",title:"Mapa mental: integração cardio",subj:"Geral",type:"Mapa Mental",anki:false},
+  {id:14,day:"Quarta",time:"19h–20h",title:"Questões comentadas ENARE",subj:"Geral",type:"Exercícios",anki:false},
+  {id:15,day:"Quinta",time:"07h–09h",title:"Histologia — Tecido conjuntivo",subj:"Histologia",type:"Leitura",anki:true},
+  {id:16,day:"Quinta",time:"09h–11h",title:"Bioquímica — Enzimas e catálise",subj:"Bioquímica",type:"Teoria",anki:true},
+  {id:17,day:"Quinta",time:"14h–16h",title:"Anatomia — Sist. respiratório",subj:"Anatomia",type:"Leitura",anki:true},
+  {id:18,day:"Quinta",time:"19h–20h30",title:"Flashcards Anki — Histologia",subj:"Histologia",type:"Revisão ativa",anki:false},
+  {id:19,day:"Sexta",time:"07h–09h",title:"Fisiologia — Sist. respiratório",subj:"Fisiologia",type:"Teoria",anki:true},
+  {id:20,day:"Sexta",time:"09h–10h30",title:"Embriologia — Sist. respiratório",subj:"Embriologia",type:"Leitura",anki:true},
+  {id:21,day:"Sexta",time:"14h–15h30",title:"Revisão semanal — pontos difíceis",subj:"Geral",type:"Revisão",anki:false},
+  {id:22,day:"Sexta",time:"19h–20h",title:"Exercícios gerais da semana",subj:"Geral",type:"Exercícios",anki:false},
+  {id:23,day:"Sábado",time:"08h–10h",title:"Simuladinho rápido (20 questões)",subj:"Geral",type:"Simulado",anki:false},
+  {id:24,day:"Sábado",time:"10h–12h",title:"Correção e revisão do simulado",subj:"Geral",type:"Revisão",anki:false},
+  {id:25,day:"Sábado",time:"14h–15h",title:"Leitura livre / livro base",subj:"Geral",type:"Leitura",anki:false},
+  {id:26,day:"Domingo",time:"09h–10h30",title:"Revisão geral (Anki + mapas)",subj:"Geral",type:"Revisão ativa",anki:false},
+  {id:27,day:"Domingo",time:"Tarde livre",title:"🌸 Descanso — você merece!",subj:"Bem-estar",type:"Autocuidado",anki:false},
+];
+
+/* ═══════ STATE ═══════ */
+let tasks=[],done={},ankiLogs=[],notes=[],taskNotes={},studyLog={},pomoSessions=[],exams=[],gradeRows=[];
+let unlockedAch=new Set(),quizzesDone=0,quizPerfect=0;
+let nextId=300,editMode=false,pendingAnkiId=null,pendingNoteId=null;
+let pomoTimer=null,pomoSec=25*60,pomoRunning=false,pomoPhase='focus',pomoCycle=0;
+let currentQuiz=[],quizAnswers={},quizTaskId=null;
+
+/* ═══════ PERSIST ═══════ */
+function save(){
+  localStorage.setItem('med6_t',JSON.stringify(tasks));
+  localStorage.setItem('med6_d',JSON.stringify(done));
+  localStorage.setItem('med6_a',JSON.stringify(ankiLogs));
+  localStorage.setItem('med6_n',JSON.stringify(notes));
+  localStorage.setItem('med6_tn',JSON.stringify(taskNotes));
+  localStorage.setItem('med6_sl',JSON.stringify(studyLog));
+  localStorage.setItem('med6_ps',JSON.stringify(pomoSessions));
+  localStorage.setItem('med6_ex',JSON.stringify(exams));
+  localStorage.setItem('med6_gr',JSON.stringify(gradeRows));
+  localStorage.setItem('med6_ua',JSON.stringify([...unlockedAch]));
+  localStorage.setItem('med6_qd',quizzesDone);
+  localStorage.setItem('med6_qp',quizPerfect);
+}
+function load(){
+  tasks=JSON.parse(localStorage.getItem('med6_t')||'null')||JSON.parse(JSON.stringify(DEFAULTS));
+  done=JSON.parse(localStorage.getItem('med6_d')||'{}');
+  ankiLogs=JSON.parse(localStorage.getItem('med6_a')||'[]');
+  notes=JSON.parse(localStorage.getItem('med6_n')||'[]');
+  taskNotes=JSON.parse(localStorage.getItem('med6_tn')||'{}');
+  studyLog=JSON.parse(localStorage.getItem('med6_sl')||'{}');
+  pomoSessions=JSON.parse(localStorage.getItem('med6_ps')||'[]');
+  exams=JSON.parse(localStorage.getItem('med6_ex')||'[]');
+  gradeRows=JSON.parse(localStorage.getItem('med6_gr')||'[]');
+  unlockedAch=new Set(JSON.parse(localStorage.getItem('med6_ua')||'[]'));
+  quizzesDone=parseInt(localStorage.getItem('med6_qd')||'0');
+  quizPerfect=parseInt(localStorage.getItem('med6_qp')||'0');
+  nextId=tasks.length?Math.max(...tasks.map(x=>x.id))+1:300;
+}
+
+/* ═══════ NAV ═══════ */
+function goPage(name,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(name==='hoje')renderToday();
+  if(name==='anki')renderAnki();
+  if(name==='notas')renderNotes();
+  if(name==='historico')renderHistorico();
+  if(name==='conquistas')renderAchievements();
+  if(name==='provas'){renderExams();renderGrades();}
+  if(name==='pomodoro'){updatePomoSel();renderPomoLog();}
+}
+function goPageM(name,el){
+  document.querySelectorAll('.bn-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  goPage(name,null);
+}
+
+/* ═══════ MOTIVATION ═══════ */
+async function loadMotiv(force=false){
+  const today=todayStr(),stored=localStorage.getItem('med6_motiv_date'),storedText=localStorage.getItem('med6_motiv_text');
+  if(!force&&stored===today&&storedText){document.getElementById('motivText').textContent=storedText;document.getElementById('motivText').style.opacity='1';return}
+  document.getElementById('motivText').textContent='Carregando...';document.getElementById('motivText').style.opacity='.5';
+  try{
+    const sem=localStorage.getItem('med6_sem')||'1º Semestre';
+    const streak=calcStreak(),doneCount=Object.values(done).filter(Boolean).length;
+    const prompt=`Você é uma mentora amorosa para uma estudante de medicina no ${sem}. Ela concluiu ${doneCount} tarefas e tem sequência de ${streak} dias. Escreva UMA frase motivacional curta (máximo 2 linhas), calorosa, específica para medicina, em português brasileiro. Apenas a frase, sem saudação. Use um emoji fofo no final.`;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:100,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const text=data.content?.[0]?.text?.trim()||MOTIVS[Math.floor(Math.random()*MOTIVS.length)];
+    document.getElementById('motivText').textContent=text;document.getElementById('motivText').style.opacity='1';
+    localStorage.setItem('med6_motiv_date',today);localStorage.setItem('med6_motiv_text',text);
+  }catch{
+    const fb=MOTIVS[Math.floor(Math.random()*MOTIVS.length)];
+    document.getElementById('motivText').textContent=fb;document.getElementById('motivText').style.opacity='1';
+  }
+}
+
+/* ═══════ AI QUIZ ═══════ */
+async function openQuiz(taskId){
+  const task=tasks.find(t=>t.id===taskId);if(!task)return;
+  quizTaskId=taskId;currentQuiz=[];quizAnswers={};
+  document.getElementById('quizSubjTitle').textContent=task.subj||task.title;
+  document.getElementById('quizBody').innerHTML=`<div class="quiz-loading"><span class="spin">🌸</span><div>Gerando 10 questões sobre <strong>${esc(task.title)}</strong>...<br><small style="opacity:.7">A IA está preparando questões de nível médico 🧠</small></div></div>`;
+  document.getElementById('quizOverlay').classList.add('open');
+  try{
+    const prompt=`Você é um professor de medicina experiente. Gere EXATAMENTE 10 questões de múltipla escolha de nível médico (estilo residência médica/ENARE) sobre o seguinte conteúdo:
+
+Tópico: "${task.title}"
+Matéria: "${task.subj||'Medicina'}"
+Tipo de aula: "${task.type||'Teoria'}"
+
+REGRAS OBRIGATÓRIAS:
+- Cada questão deve ter exatamente 5 alternativas (A, B, C, D, E)
+- Questões clínicas e aplicadas, não apenas teóricas puras
+- Inclua um caso clínico curto quando relevante
+- Variação de dificuldade: 3 fáceis, 4 médias, 3 difíceis
+- Explicação clara e didática para a resposta correta
+
+Responda APENAS com JSON válido neste formato exato (sem markdown, sem explicação fora do JSON):
+{
+  "questions": [
+    {
+      "question": "texto da questão",
+      "options": {"A":"texto","B":"texto","C":"texto","D":"texto","E":"texto"},
+      "correct": "A",
+      "explanation": "explicação didática da resposta correta com contexto clínico"
+    }
+  ]
+}`;
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:4000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    let raw=data.content?.[0]?.text||'';
+    raw=raw.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(raw);
+    currentQuiz=parsed.questions||[];
+    renderQuiz();
+  }catch(e){
+    document.getElementById('quizBody').innerHTML=`<div style="text-align:center;padding:24px;color:var(--muted)"><div style="font-size:1.8rem;margin-bottom:8px">😔</div><p>Não foi possível gerar as questões.<br><small>Verifique sua conexão e tente novamente.</small></p><div style="margin-top:14px"><button class="btn btn-pink" onclick="openQuiz(${taskId})">↻ Tentar novamente</button></div></div>`;
+  }
+}
+
+function renderQuiz(){
+  const answered=Object.keys(quizAnswers).length;
+  const total=currentQuiz.length;
+  const correct=Object.entries(quizAnswers).filter(([i,a])=>a===currentQuiz[parseInt(i)].correct).length;
+  const allAnswered=answered===total&&total>0;
+
+  let html='';
+  if(total>0){
+    const pct=answered?Math.round(correct/answered*100):0;
+    html+=`<div class="quiz-score-bar"><span>✿ ${correct}/${answered} corretas</span><div class="quiz-score-track"><div class="quiz-score-fill" style="width:${pct}%"></div></div><span>${pct}%</span></div>`;
+  }
+
+  currentQuiz.forEach((q,i)=>{
+    const userAns=quizAnswers[i];
+    const isAnswered=userAns!==undefined;
+    html+=`<div class="question-block">
+      <div class="q-num">Questão ${i+1} de ${total}</div>
+      <div class="q-text">${esc(q.question)}</div>
+      <div class="q-options">`;
+    Object.entries(q.options).forEach(([letter,text])=>{
+      let cls='q-opt';
+      if(isAnswered){
+        cls+=' answered';
+        if(letter===userAns){cls+=letter===q.correct?' correct':' wrong';}
+        else if(letter===q.correct){cls+=' reveal-correct';}
+      }
+      html+=`<button class="${cls}" onclick="answerQuiz(${i},'${letter}')" ${isAnswered?'disabled':''}><span class="q-opt-letter">${letter}</span><span>${esc(text)}</span></button>`;
+    });
+    html+=`</div>`;
+    if(isAnswered){
+      html+=`<div class="q-explanation show">💡 ${esc(q.explanation)}</div>`;
+    }
+    html+=`</div>`;
+  });
+
+  if(allAnswered){
+    const emoji=correct===total?'🌟':correct>=total*.7?'🌸':correct>=total*.5?'🌷':'💪';
+    const msg=correct===total?'Perfeito! Você arrasou nesse conteúdo! 🎀':correct>=total*.7?'Muito bem! Continue estudando assim!':correct>=total*.5?'Bom começo! Revise os erros com carinho.':'Não desanime! Esses erros são parte do aprendizado. 🌸';
+    html+=`<div class="quiz-result">
+      <div class="quiz-result-emoji">${emoji}</div>
+      <div class="quiz-result-score">${correct}/${total}</div>
+      <div class="quiz-result-label">${Math.round(correct/total*100)}% de acertos</div>
+      <div class="quiz-result-msg">${msg}</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+        <button class="btn btn-pink" onclick="openQuiz(${quizTaskId})">↻ Novo Quiz</button>
+        <button class="btn btn-ghost" onclick="closeQuiz()">✕ Fechar</button>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('quizBody').innerHTML=html;
+}
+
+function answerQuiz(qIdx,letter){
+  if(quizAnswers[qIdx]!==undefined)return;
+  quizAnswers[qIdx]=letter;
+  const isCorrect=letter===currentQuiz[qIdx].correct;
+  if(isCorrect)confetti();
+  // Check if all done
+  if(Object.keys(quizAnswers).length===currentQuiz.length){
+    const correct=Object.entries(quizAnswers).filter(([i,a])=>a===currentQuiz[parseInt(i)].correct).length;
+    quizzesDone++;
+    if(correct===currentQuiz.length)quizPerfect++;
+    save();checkAchievements();
+  }
+  renderQuiz();
+  // scroll to answered question
+  setTimeout(()=>{const el=document.querySelectorAll('.question-block')[qIdx];if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'})},50);
+}
+
+function closeQuiz(){document.getElementById('quizOverlay').classList.remove('open')}
+
+/* ═══════ SCHEDULE ═══════ */
+function render(){
+  const wrap=document.getElementById('schedule');wrap.innerHTML='';
+  const total=tasks.length,dc=Object.values(done).filter(Boolean).length;
+  const pct=total?Math.round(dc/total*100):0;
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pPct').textContent=pct+'%';
+  const byDay={};DAYS.forEach(d=>byDay[d]=[]);
+  tasks.forEach(t=>{if(byDay[t.day])byDay[t.day].push(t)});
+  DAYS.forEach((day,di)=>{
+    const list=byDay[day];
+    const sec=document.createElement('div');sec.className='day-sec';sec.style.animationDelay=(di*.05)+'s';
+    const doneN=list.filter(t=>done[t.id]).length;
+    sec.innerHTML=`<div class="day-head"><span class="day-flower">${FLOWER[day]}</span><span class="day-name">${day}${SUFFIX[day]||''}</span><div class="day-line"></div><span class="day-badge">${doneN}/${list.length} ✿</span></div>`;
+    const grid=document.createElement('div');grid.className='task-grid';
+    if(!list.length&&!editMode)grid.innerHTML=`<div style="color:var(--muted);font-size:.79rem;grid-column:1/-1;padding:2px">Nenhuma tarefa 🌸</div>`;
+    list.forEach(task=>grid.appendChild(buildTC(task)));
+    if(editMode){const ab=document.createElement('button');ab.className='btn btn-ghost btn-sm';ab.style.marginTop='2px';ab.textContent='+ Tarefa aqui';ab.onclick=()=>{document.getElementById('nDay').value=day;openM('addModal')};grid.appendChild(ab)}
+    sec.appendChild(grid);wrap.appendChild(sec);
+  });
+  updatePomoSel();
+}
+
+function buildTC(task){
+  const isDone=!!done[task.id],isLogged=ankiLogs.some(l=>l.taskId===task.id),hasNote=!!(taskNotes[task.id]&&taskNotes[task.id].trim());
+  const col=subjCol(task.subj);
+  if(editMode){
+    const c=document.createElement('div');c.className='edit-card';
+    c.innerHTML=`<input class="field" value="${esc(task.title)}" oninput="upd(${task.id},'title',this.value)" placeholder="Título"><div class="field-row"><select class="field" style="margin-bottom:0" onchange="upd(${task.id},'day',this.value)">${DAYS.map(d=>`<option${d===task.day?' selected':''}>${d}</option>`).join('')}</select><input class="field" value="${esc(task.time)}" oninput="upd(${task.id},'time',this.value)" placeholder="Horário" style="margin-bottom:0"></div><div class="field-row"><input class="field" value="${esc(task.subj)}" oninput="upd(${task.id},'subj',this.value)" placeholder="Matéria" style="margin-bottom:0"><input class="field" value="${esc(task.type)}" oninput="upd(${task.id},'type',this.value)" placeholder="Tipo" style="margin-bottom:0"></div><label class="chk-label" style="margin-bottom:7px"><input type="checkbox" ${task.anki?'checked':''} onchange="upd(${task.id},'anki',this.checked)"> Anki</label><button class="btn btn-del btn-sm" onclick="delTask(${task.id})">🗑️ Remover</button>`;
+    return c;
+  }
+  const c=document.createElement('div');
+  c.className='tc'+(isDone?' done':'')+(task.anki&&!isLogged&&isDone?' anki-glow':'');
+  c.id='tc'+task.id;c.style.borderLeftColor=col;
+  let actions='';
+  if(isDone){
+    if(task.anki&&!isLogged)actions+=`<button class="tc-btn tc-btn-anki" onclick="event.stopPropagation();openAnki(${task.id})">🃏 Anki</button>`;
+    if(task.anki&&isLogged)actions+=`<span class="tc-btn tc-btn-anki logged">✓ Anki</span>`;
+    // Quiz button always appears when done (if has subject)
+    if(task.subj&&task.subj!=='Bem-estar'&&task.subj!=='Geral'||task.title.length>10)
+      actions+=`<button class="tc-btn tc-btn-quiz" onclick="event.stopPropagation();openQuiz(${task.id})">🧠 Quiz IA</button>`;
+  }
+  actions+=`<button class="tc-btn tc-btn-note" onclick="event.stopPropagation();openTaskNote(${task.id})">${hasNote?'📝 Ver':'📝 Nota'}</button>`;
+  actions+=`<button class="tc-btn tc-btn-pomo" onclick="event.stopPropagation();launchPomo(${task.id})">⏱</button>`;
+  const noteHtml=hasNote?`<div class="tc-note">${esc(taskNotes[task.id].substring(0,85))}${taskNotes[task.id].length>85?'…':''}</div>`:'';
+  c.innerHTML=`<div class="tc-row"><div class="chk">${isDone?'✿':''}</div><div class="tc-body"><div class="tc-title">${esc(task.title)}</div><div class="tc-tags">${task.time?`<span class="tag t-time">⏰${esc(task.time)}</span>`:''}<span class="tag t-subj" style="background:${col}22;border-color:${col};color:var(--text)">${esc(task.subj||'')}</span>${task.type?`<span class="tag t-type">${esc(task.type)}</span>`:''}</div>${noteHtml}<div class="tc-actions">${actions}</div></div></div>`;
+  c.addEventListener('click',()=>toggleDone(task.id));
+  return c;
+}
+
+/* ═══════ TODAY ═══════ */
+function renderToday(){
+  const dow=new Date().getDay();
+  const dayName=DAYS.find(d=>DAYNUM[d]===dow)||'Segunda';
+  document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+' ✿';
+  const list=tasks.filter(t=>t.day===dayName);
+  const doneN=list.filter(t=>done[t.id]).length,pct=list.length?Math.round(doneN/list.length*100):0;
+  document.getElementById('pFillToday').style.width=pct+'%';
+  document.getElementById('pPctToday').textContent=pct+'%';
+  const grid=document.getElementById('todayGrid');grid.innerHTML='';
+  if(!list.length){grid.innerHTML=`<div style="color:var(--muted);font-size:.84rem;grid-column:1/-1;text-align:center;padding:28px">Não há tarefas para hoje! Descanse 🌸</div>`;return}
+  list.forEach(t=>grid.appendChild(buildTC(t)));
+}
+
+/* ═══════ TOGGLE DONE ═══════ */
+function toggleDone(id){
+  done[id]=!done[id];
+  const td=todayStr();
+  if(done[id]){studyLog[td]=(studyLog[td]||0)+1;confetti();}
+  else{studyLog[td]=Math.max(0,(studyLog[td]||1)-1);if(!studyLog[td])delete studyLog[td];}
+  save();
+  const card=document.getElementById('tc'+id);
+  if(card){card.classList.add('check-pop');setTimeout(()=>card.classList.remove('check-pop'),280)}
+  checkAchievements();render();
+  if(document.getElementById('page-hoje').classList.contains('active'))renderToday();
+}
+
+/* ═══════ CRUD ═══════ */
+function upd(id,f,v){const t=tasks.find(x=>x.id===id);if(t){t[f]=v;save()}}
+function delTask(id){if(!confirm('Remover? 🌸'))return;tasks=tasks.filter(x=>x.id!==id);delete done[id];delete taskNotes[id];ankiLogs=ankiLogs.filter(l=>l.taskId!==id);save();render()}
+function toggleEdit(){editMode=!editMode;document.getElementById('editLbl').textContent=editMode?'Concluir':'Editar';render()}
+function addTask(){
+  const title=document.getElementById('nTitle').value.trim();if(!title){document.getElementById('nTitle').focus();return}
+  tasks.push({id:nextId++,day:document.getElementById('nDay').value,time:document.getElementById('nTime').value.trim(),title,subj:document.getElementById('nSubj').value.trim(),type:document.getElementById('nType').value.trim(),anki:document.getElementById('nAnki').checked});
+  save();closeM('addModal');render();['nTitle','nTime','nSubj','nType'].forEach(i=>document.getElementById(i).value='');document.getElementById('nAnki').checked=false;
+}
+function resetWeek(){if(!confirm('Limpar marcações? 🌸'))return;done={};save();render()}
+
+/* ═══════ ANKI ═══════ */
+function openAnki(id){const t=tasks.find(x=>x.id===id);if(!t)return;pendingAnkiId=id;document.getElementById('ankiTaskName').textContent=t.title;document.getElementById('ankiSubj').value=t.subj||'';openM('ankiModal')}
+function confirmAnki(){
+  if(!pendingAnkiId)return;const t=tasks.find(x=>x.id===pendingAnkiId);
+  const subj=document.getElementById('ankiSubj').value.trim()||t?.subj||'Geral';
+  const today=new Date();today.setHours(0,0,0,0);
+  const reviews=SR.map(d=>{const rd=new Date(today);rd.setDate(rd.getDate()+d);return{date:rd.toISOString().split('T')[0],done:false}});
+  ankiLogs.push({taskId:pendingAnkiId,subj,logDate:todayStr(),reviews});
+  save();closeM('ankiModal');render();confetti();checkAchievements();
+}
+function renderAnki(){
+  const ts=todayStr(),total=ankiLogs.length,pending=ankiLogs.reduce((a,l)=>a+l.reviews.filter(r=>!r.done&&r.date<=ts).length,0);
+  const doneN=ankiLogs.reduce((a,l)=>a+l.reviews.filter(r=>r.done).length,0),totalR=ankiLogs.reduce((a,l)=>a+l.reviews.length,0);
+  document.getElementById('ankiStats').innerHTML=`<div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">📚 Registrados</div></div><div class="stat-card"><div class="stat-num" style="color:${pending?'var(--gold)':'var(--pink)'}">${pending}</div><div class="stat-label">🃏 Pendentes</div></div><div class="stat-card"><div class="stat-num" style="color:var(--mint)">${doneN}</div><div class="stat-label">✅ Feitas</div></div><div class="stat-card"><div class="stat-num">${totalR?Math.round(doneN/totalR*100):0}%</div><div class="stat-label">📊 Taxa</div></div>`;
+  if(!ankiLogs.length){document.getElementById('ankiGrid').innerHTML=`<div style="color:var(--muted);font-size:.83rem;padding:8px">Nenhum conteúdo registrado ainda 🌸</div>`;document.getElementById('revTitle').textContent='';document.getElementById('revList').innerHTML='';return}
+  const ACCENT=['#ec4899','#f59e0b','#34d399','#38bdf8','#a78bfa','#fb923c'];
+  const bySubj={};ankiLogs.forEach(l=>{if(!bySubj[l.subj])bySubj[l.subj]=[];bySubj[l.subj].push(l)});
+  document.getElementById('ankiGrid').innerHTML=Object.entries(bySubj).map(([subj,logs],si)=>{
+    const log=logs[0];
+    const pills=SR.map((d,i)=>{const rv=log.reviews[i];let cls='future',label='+'+d+'d',oc='';if(rv.done)cls='done-sr';else if(rv.date<ts){cls='overdue';oc=`onclick="markSR('${log.logDate}','${esc(subj)}',${i})"`}else if(rv.date===ts){cls='due';label='Hoje';oc=`onclick="markSR('${log.logDate}','${esc(subj)}',${i})"`}return`<span class="sr-pill ${cls}" ${oc} title="${rv.date}">${label}</span>`}).join('');
+    return`<div class="subj-card" style="border-top-color:${ACCENT[si%ACCENT.length]}"><div class="subj-name">📚${esc(subj)}</div><div class="subj-date">${log.logDate}</div><div class="sr-pills">${pills}</div></div>`;
+  }).join('');
+  const due=[];ankiLogs.forEach(log=>log.reviews.forEach((rv,i)=>{if(!rv.done&&rv.date<=ts)due.push({log,i})}));
+  if(due.length){
+    document.getElementById('revTitle').textContent='🌸 Revisões para agora';
+    document.getElementById('revList').innerHTML=due.map(({log,i})=>`<div class="tc" style="cursor:default"><div class="tc-row"><div class="chk" style="cursor:pointer" onclick="markSR('${log.logDate}','${esc(log.subj)}',${i})"></div><div class="tc-body"><div class="tc-title">📚${esc(log.subj)}</div><div class="tc-tags"><span class="tag t-anki">Rev. ${i+1}/${SR.length}</span><span class="tag t-time">${log.reviews[i].date}</span>${log.reviews[i].date<ts?'<span class="tag" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5">⚠ Atrasada</span>':''}</div></div></div></div>`).join('');
+  }else{document.getElementById('revTitle').textContent='';document.getElementById('revList').innerHTML=`<div style="color:var(--muted);font-size:.82rem;padding:8px">Nenhuma revisão pendente! 🌸</div>`}
+}
+function markSR(logDate,subj,idx){const log=ankiLogs.find(l=>l.logDate===logDate&&l.subj===subj);if(!log)return;log.reviews[idx].done=true;save();renderAnki();confetti()}
+
+/* ═══════ TASK NOTES ═══════ */
+function openTaskNote(id){pendingNoteId=id;const t=tasks.find(x=>x.id===id);document.getElementById('tnTitle').textContent=t?t.title:'';document.getElementById('tnText').value=taskNotes[id]||'';openM('taskNoteModal');setTimeout(()=>document.getElementById('tnText').focus(),100)}
+function saveTaskNote(){if(pendingNoteId===null)return;const v=document.getElementById('tnText').value.trim();if(v)taskNotes[pendingNoteId]=v;else delete taskNotes[pendingNoteId];save();closeM('taskNoteModal');render();checkAchievements()}
+
+/* ═══════ NOTES ═══════ */
+function addNote(){const text=document.getElementById('noteTxt').value.trim();if(!text){document.getElementById('noteTxt').focus();return}notes.unshift({id:Date.now(),subj:document.getElementById('noteSubj').value.trim()||'Geral',title:document.getElementById('noteTit').value.trim(),text,date:todayStr()});save();closeM('noteModal');['noteSubj','noteTit','noteTxt'].forEach(i=>document.getElementById(i).value='');renderNotes();checkAchievements()}
+function delNote(id){notes=notes.filter(n=>n.id!==id);save();renderNotes()}
+function renderNotes(){const g=document.getElementById('notesGrid');if(!notes.length){g.innerHTML=`<div style="color:var(--muted);font-size:.83rem;padding:18px;text-align:center">Nenhuma nota ainda 🌸</div>`;return}g.innerHTML=notes.map(n=>`<div class="note-card"><div class="note-head"><div class="note-subj">${esc(n.subj)}</div><button class="note-del" onclick="delNote(${n.id})">✕</button></div><div class="note-date">${n.date}${n.title?' · '+esc(n.title):''}</div><div class="note-text">${esc(n.text)}</div></div>`).join('')}
+
+/* ═══════ EXAMS ═══════ */
+function addExam(){
+  const subj=document.getElementById('exSubj').value.trim(),date=document.getElementById('exDate').value;
+  if(!subj||!date)return;
+  exams.push({id:Date.now(),subj,desc:document.getElementById('exDesc').value.trim(),date});
+  exams.sort((a,b)=>a.date.localeCompare(b.date));
+  save();closeM('examModal');['exSubj','exDesc','exDate'].forEach(i=>document.getElementById(i).value='');renderExams();checkAchievements();
+}
+function delExam(id){exams=exams.filter(e=>e.id!==id);save();renderExams()}
+function renderExams(){
+  const g=document.getElementById('examGrid');
+  if(!exams.length){g.innerHTML=`<div style="color:var(--muted);font-size:.81rem;grid-column:1/-1;padding:8px">Nenhuma prova cadastrada 🌸</div>`;return}
+  const today=new Date();today.setHours(0,0,0,0);
+  g.innerHTML=exams.map(e=>{
+    const ed=new Date(e.date+'T00:00:00'),diff=Math.round((ed-today)/(864e5));
+    const col=subjCol(e.subj);
+    let numHtml='';
+    if(diff<0)numHtml=`<div class="exam-num passed">Realizada</div>`;
+    else if(diff===0)numHtml=`<div class="exam-num urgent">HOJE!</div>`;
+    else{const cls=diff<=3?'urgent':diff<=7?'soon':'ok';numHtml=`<div class="exam-num ${cls}">${diff}</div><div class="exam-days-label">dia${diff!==1?'s':''}</div>`}
+    const barW=diff>0?Math.max(4,Math.min(100,100-diff*2)):100;
+    return`<div class="exam-card" style="border-left-color:${col}"><div class="exam-card-top"><div class="exam-subject">${esc(e.subj)}</div><button class="exam-del" onclick="delExam(${e.id})">✕</button></div><div class="exam-date">📅${new Date(e.date+'T00:00:00').toLocaleDateString('pt-BR')}${e.desc?' · '+esc(e.desc):''}</div>${numHtml}<div class="exam-bar"><div class="exam-bar-fill" style="width:${diff<0?100:barW}%"></div></div></div>`;
+  }).join('');
+}
+
+/* ═══════ GRADES ═══════ */
+function addGradeRow(){gradeRows.push({id:Date.now()+Math.random(),subj:'',n1:'',n2:'',n3:''});save();renderGrades()}
+function updateGrade(id,f,v){const r=gradeRows.find(x=>x.id==id);if(r){r[f]=v;save();renderGrades()}}
+function delGradeRow(id){gradeRows=gradeRows.filter(r=>r.id!=id);save();renderGrades()}
+function renderGrades(){
+  const tb=document.getElementById('gradeTbody');
+  if(!gradeRows.length){tb.innerHTML=`<tr><td colspan="5" style="color:var(--muted);font-size:.79rem;text-align:center;padding:10px">Adicione uma matéria ✿</td></tr>`;document.getElementById('gradeResult').innerHTML='';return}
+  tb.innerHTML=gradeRows.map(r=>{
+    const ns=[r.n1,r.n2,r.n3].map(n=>parseFloat(n)).filter(n=>!isNaN(n));
+    const avg=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null;
+    return`<tr><td><input value="${esc(r.subj)}" oninput="updateGrade(${r.id},'subj',this.value)" placeholder="Matéria" style="width:85px"><button onclick="delGradeRow(${r.id})" style="background:none;border:none;cursor:pointer;color:#d06080;font-size:.78rem;margin-left:3px">✕</button></td><td><input value="${r.n1}" oninput="updateGrade(${r.id},'n1',this.value)" type="number" min="0" max="10" step="0.1"></td><td><input value="${r.n2}" oninput="updateGrade(${r.id},'n2',this.value)" type="number" min="0" max="10" step="0.1"></td><td><input value="${r.n3}" oninput="updateGrade(${r.id},'n3',this.value)" type="number" min="0" max="10" step="0.1"></td><td>${avg!==null?`<span style="font-weight:700;color:${avg>=7?'var(--mint)':avg>=5?'var(--gold)':'#e05050'}">${avg.toFixed(1)}</span>`:'-'}</td></tr>`;
+  }).join('');
+  const avgs=gradeRows.map(r=>{const ns=[r.n1,r.n2,r.n3].map(n=>parseFloat(n)).filter(n=>!isNaN(n));return ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:null}).filter(a=>a!==null);
+  if(!avgs.length){document.getElementById('gradeResult').innerHTML='';return}
+  const overall=avgs.reduce((a,b)=>a+b,0)/avgs.length;
+  const cls=overall>=7?'approved':overall>=5?'risk':'danger';
+  document.getElementById('gradeResult').innerHTML=`<div class="grade-chip ${cls}"><div class="grade-chip-num">${overall.toFixed(1)}</div><div class="grade-chip-label">Média Geral</div></div><div class="grade-chip default"><div class="grade-chip-num" style="color:var(--mint)">${avgs.filter(a=>a>=7).length}</div><div class="grade-chip-label">✅ Aprovada</div></div><div class="grade-chip default"><div class="grade-chip-num" style="color:var(--gold)">${avgs.filter(a=>a>=5&&a<7).length}</div><div class="grade-chip-label">⚠️ Em risco</div></div><div class="grade-chip default"><div class="grade-chip-num" style="color:#e05050">${avgs.filter(a=>a<5).length}</div><div class="grade-chip-label">❌ Reprovada</div></div>`;
+}
+
+/* ═══════ ACHIEVEMENTS ═══════ */
+function checkAchievements(){
+  const newOnes=[];
+  ACHIEVE_DEF.forEach(a=>{if(!unlockedAch.has(a.id)&&a.check()){unlockedAch.add(a.id);newOnes.push(a)}});
+  if(newOnes.length){save();newOnes.forEach(a=>showAchToast(a));if(document.getElementById('page-conquistas').classList.contains('active'))renderAchievements()}
+}
+function showAchToast(a){
+  const t=document.getElementById('achToast');
+  t.innerHTML=`🏆 ${a.icon} <strong>${a.name}</strong> desbloqueada!`;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3500);confetti();
+}
+function renderAchievements(){
+  document.getElementById('achieveGrid').innerHTML=ACHIEVE_DEF.map(a=>{
+    const u=unlockedAch.has(a.id);
+    return`<div class="achieve-card ${u?'unlocked':'locked'}">${u?'<div class="achieve-badge">✓</div>':''}<div class="achieve-icon">${a.icon}</div><div class="achieve-name">${a.name}</div><div class="achieve-desc">${a.desc}</div></div>`;
+  }).join('');
+}
+
+/* ═══════ POMODORO ═══════ */
+function updatePomoSel(){const sel=document.getElementById('pomoSel');if(!sel)return;const cur=sel.value;sel.innerHTML=`<option value="">🌸 Selecione uma tarefa (opcional)</option>`+tasks.filter(t=>!done[t.id]).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');if(cur)sel.value=cur}
+function pomoTick(){
+  pomoSec--;renderPomoUI();
+  if(pomoSec<=0){
+    clearInterval(pomoTimer);pomoTimer=null;pomoRunning=false;
+    const selId=parseInt(document.getElementById('pomoSel').value)||null,selTask=selId?tasks.find(t=>t.id===selId):null;
+    pomoSessions.push({date:todayStr(),task:selTask?selTask.title:'Foco geral',type:pomoPhase});
+    save();confetti();renderPomoLog();checkAchievements();
+    if(Notification.permission==='granted')new Notification(pomoPhase==='focus'?'🌸 Pausa merecida!':'🌸 Hora de focar!');
+    pomoPhase=pomoPhase==='focus'?'break':'focus';
+    if(pomoPhase==='focus')pomoCycle++;
+    pomoSec=pomoPhase==='focus'?25*60:5*60;
+    document.getElementById('pomoBtn').textContent='▶ Iniciar';renderPomoUI();
+  }
+}
+function renderPomoUI(){
+  const total=pomoPhase==='focus'?25*60:5*60,offset=CIRC*(1-pomoSec/total);
+  document.getElementById('pomoRing').style.strokeDashoffset=offset;
+  const m=Math.floor(pomoSec/60),s=pomoSec%60;
+  document.getElementById('pomoTime').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('pomoPhaseEl').textContent=pomoPhase==='focus'?'FOCO':'PAUSA';
+  const card=document.getElementById('pomoCard');
+  card.className='pomo-card'+(pomoRunning?(pomoPhase==='focus'?' focus-mode':' break-mode'):'');
+  document.getElementById('pomoDots').innerHTML=Array.from({length:4},(_,i)=>`<div class="pomo-dot${i<pomoCycle?' filled':''}"></div>`).join('');
+  const selId=parseInt(document.getElementById('pomoSel').value)||null,selTask=selId?tasks.find(t=>t.id===selId):null;
+  document.getElementById('pomoNote').textContent=(selTask&&pomoRunning)?`Estudando: ${selTask.title}`:'';
+}
+function pomoToggle(){if(pomoRunning){clearInterval(pomoTimer);pomoTimer=null;pomoRunning=false;document.getElementById('pomoBtn').textContent='▶ Continuar'}else{pomoRunning=true;document.getElementById('pomoBtn').textContent='⏸ Pausar';if(Notification.permission==='default')Notification.requestPermission();pomoTimer=setInterval(pomoTick,1000)}renderPomoUI()}
+function pomoReset(){clearInterval(pomoTimer);pomoTimer=null;pomoRunning=false;pomoSec=25*60;pomoPhase='focus';pomoCycle=0;document.getElementById('pomoBtn').textContent='▶ Iniciar';renderPomoUI()}
+function pomoSkip(){clearInterval(pomoTimer);pomoTimer=null;pomoRunning=false;pomoPhase=pomoPhase==='focus'?'break':'focus';pomoSec=pomoPhase==='focus'?25*60:5*60;document.getElementById('pomoBtn').textContent='▶ Iniciar';renderPomoUI()}
+function launchPomo(id){goPage('pomodoro',document.querySelectorAll('.nav-item')[2]);document.querySelectorAll('.bn-item').forEach((n,i)=>n.classList.toggle('active',i===1));setTimeout(()=>{document.getElementById('pomoSel').value=id;renderPomoUI()},150)}
+function renderPomoLog(){const ts=todayStr(),el=document.getElementById('pomoLog');if(!el)return;const td=pomoSessions.filter(s=>s.date===ts);if(!td.length){el.textContent='Nenhuma sessão ainda 🌸';return}el.innerHTML=td.map(s=>`<div style="display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid var(--pink-1)"><span>${s.type==='focus'?'🍅':'☕'}</span><span style="flex:1;font-size:.79rem">${esc(s.task)}</span><span style="font-size:.69rem;color:var(--muted)">${s.type==='focus'?'25min':'5min'}</span></div>`).join('')}
+
+/* ═══════ HISTORICO ═══════ */
+function renderHistorico(){buildHeatmap();document.getElementById('sStreak').textContent=calcStreak();document.getElementById('sDays').textContent=Object.keys(studyLog).length;document.getElementById('sTasks').textContent=Object.values(done).filter(Boolean).length;document.getElementById('sPomos').textContent=pomoSessions.filter(s=>s.date===todayStr()&&s.type==='focus').length}
+function buildHeatmap(){
+  const wrap=document.getElementById('heatmapInner');wrap.innerHTML='';
+  const today=new Date();today.setHours(0,0,0,0);const ts=todayStr(),days=168;
+  const start=new Date(today);start.setDate(start.getDate()-days);
+  const cells=[];for(let i=0;i<=days;i++){const d=new Date(start);d.setDate(d.getDate()+i);const ds=d.toISOString().split('T')[0];cells.push({date:ds,count:studyLog[ds]||0,isToday:ds===ts})}
+  const firstDow=new Date(cells[0].date+'T00:00:00').getDay();
+  const padded=[...Array(firstDow).fill(null),...cells];
+  const grid=document.createElement('div');grid.style.cssText='display:flex;gap:3px;min-width:max-content';
+  for(let w=0;w*7<padded.length;w++){const col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:3px';for(let d=0;d<7;d++){const cell=padded[w*7+d];const div=document.createElement('div');if(!cell){div.style.cssText='width:12px;height:12px';col.appendChild(div);continue}const lvl=cell.count===0?0:cell.count<=1?1:cell.count<=2?2:cell.count<=4?3:cell.count<=6?4:5;div.className=`hm-cell hm-${lvl}${cell.isToday?' hm-today':''}`;div.title=`${cell.date}: ${cell.count} tarefas`;col.appendChild(div)}grid.appendChild(col)}
+  wrap.appendChild(grid);
+}
+function calcStreak(){let s=0,d=new Date();d.setHours(0,0,0,0);while(true){const ds=d.toISOString().split('T')[0];if(studyLog[ds]&&studyLog[ds]>0){s++;d.setDate(d.getDate()-1)}else break}return s}
+
+/* ═══════ SEMESTER ═══════ */
+function loadSem(){document.getElementById('semDisplay').textContent=localStorage.getItem('med6_sem')||'1º Semestre'}
+function toggleSem(){const w=document.getElementById('semEdit'),open=w.classList.contains('open');if(!open){document.getElementById('semInput').value=document.getElementById('semDisplay').textContent;w.classList.add('open');setTimeout(()=>document.getElementById('semInput').focus(),70)}else cancelSem()}
+function saveSem(){const v=document.getElementById('semInput').value.trim();if(v){localStorage.setItem('med6_sem',v);document.getElementById('semDisplay').textContent=v}document.getElementById('semEdit').classList.remove('open')}
+function cancelSem(){document.getElementById('semEdit').classList.remove('open')}
+
+/* ═══════ MODALS ═══════ */
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+document.addEventListener('click',e=>{['addModal','ankiModal','noteModal','taskNoteModal','examModal'].forEach(id=>{if(e.target===document.getElementById(id))closeM(id)});if(e.target===document.getElementById('quizOverlay'))closeQuiz()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['addModal','ankiModal','noteModal','taskNoteModal','examModal'].forEach(closeM);closeQuiz();cancelSem()}if(e.key==='Enter'&&document.getElementById('semEdit').classList.contains('open'))saveSem()});
+
+/* ═══════ CONFETTI ═══════ */
+function confetti(){const w=document.getElementById('confetti');for(let i=0;i<20;i++){const p=document.createElement('div');p.className='cp';const sz=6+Math.random()*9;p.style.cssText=`left:${20+Math.random()*60}vw;top:${10+Math.random()*35}vh;width:${sz}px;height:${sz}px;background:${CCOLS[Math.floor(Math.random()*CCOLS.length)]};border-radius:${Math.random()>.4?'50%':'3px'};animation-delay:${Math.random()*.45}s`;w.appendChild(p);setTimeout(()=>p.remove(),1800)}}
+
+/* ═══════ UTILS ═══════ */
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function todayStr(){return new Date().toISOString().split('T')[0]}
+
+/* ═══════ BG CANVAS ═══════ */
+(function(){
+  const canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d');
+  let W,H,items=[];
+  const S=['rgba(255,182,215,','rgba(255,150,193,','rgba(236,72,153,','rgba(255,214,232,','rgba(252,231,243,'];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  function heart(cx,cy,sz,a,c){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(cx,cy+sz*.3);ctx.bezierCurveTo(cx,cy,cx-sz,cy,cx-sz,cy-sz*.4);ctx.bezierCurveTo(cx-sz,cy-sz,cx,cy-sz,cx,cy-sz*.5);ctx.bezierCurveTo(cx,cy-sz,cx+sz,cy-sz,cx+sz,cy-sz*.4);ctx.bezierCurveTo(cx+sz,cy,cx,cy,cx,cy+sz*.3);ctx.fill();ctx.restore()}
+  function flower(cx,cy,sz,a,c){ctx.save();ctx.globalAlpha=a;for(let i=0;i<5;i++){const ag=(i/5)*Math.PI*2,px=cx+Math.cos(ag)*sz*.55,py=cy+Math.sin(ag)*sz*.55;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(px,py,sz*.44,sz*.27,ag,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#fff5f9';ctx.beginPath();ctx.arc(cx,cy,sz*.24,0,Math.PI*2);ctx.fill();ctx.restore()}
+  function bow(cx,cy,sz,a,c){ctx.save();ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(cx,cy);ctx.bezierCurveTo(cx-sz*.3,cy-sz*.6,cx-sz,cy-sz*.5,cx-sz,cy-sz*.1);ctx.bezierCurveTo(cx-sz,cy+sz*.4,cx-sz*.3,cy+sz*.3,cx,cy);ctx.fill();ctx.beginPath();ctx.moveTo(cx,cy);ctx.bezierCurveTo(cx+sz*.3,cy-sz*.6,cx+sz,cy-sz*.5,cx+sz,cy-sz*.1);ctx.bezierCurveTo(cx+sz,cy+sz*.4,cx+sz*.3,cy+sz*.3,cx,cy);ctx.fill();ctx.fillStyle='#ec4899';ctx.globalAlpha=Math.min(1,a*1.3);ctx.beginPath();ctx.arc(cx,cy,sz*.16,0,Math.PI*2);ctx.fill();ctx.restore()}
+  function make(){const types=['heart','heart','flower','bow'];return{type:types[Math.floor(Math.random()*types.length)],x:Math.random()*W,y:Math.random()*H,sz:7+Math.random()*16,a:.045+Math.random()*.085,col:S[Math.floor(Math.random()*S.length)]+'1)',speed:.09+Math.random()*.19,drift:(Math.random()-.5)*.11,phase:Math.random()*Math.PI*2}}
+  function draw(t){
+    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffd6e8');g.addColorStop(.5,'#ffb3d1');g.addColorStop(1,'#ffd6e8');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    items.forEach(it=>{
+      const wb=Math.sin(t*.001+it.phase)*2,x=it.x+wb;
+      if(it.type==='heart')heart(x,it.y,it.sz,it.a,it.col);
+      else if(it.type==='flower')flower(x,it.y,it.sz,it.a,it.col);
+      else bow(x,it.y,it.sz,it.a,it.col);
+      it.y-=it.speed;it.x+=it.drift;
+      if(it.y<-40){it.y=H+30;it.x=Math.random()*W}
+      if(it.x<-40)it.x=W+30;if(it.x>W+40)it.x=-30;
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);resize();items=Array.from({length:58},make);requestAnimationFrame(draw);
+})();
+
+/* ═══════ INIT ═══════ */
+load();
+render();
+renderPomoUI();
+loadSem();
+loadMotiv();
+if(!gradeRows.length){['Anatomia','Bioquímica','Fisiologia','Histologia','Embriologia'].forEach(s=>gradeRows.push({id:Date.now()+Math.random(),subj:s,n1:'',n2:'',n3:''}));save()}
+if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission();
+</script>
+</body>
+</html>
